@@ -1,0 +1,33 @@
+agent_id: agent-one
+server_address: 127.0.0.1:50051
+heartbeat_interval_ms: 5000
+reconnect_initial_ms: 1000
+reconnect_max_ms: 30000
+result_batch_size: 100
+max_pending_results: 10000
+
+tls:
+  ca_cert: /etc/livenessd/pki/ca.pem
+  certificate: /etc/livenessd/pki/agent-one.pem
+  private_key: /etc/livenessd/pki/agent-one.key
+
+groups:
+  - name: public-web
+    interval_ms: 30000
+    concurrency: 4
+    timeout_ms: 5000
+    # Consecutive failed probes required before a target (and therefore the
+    # group) is reported DOWN. Defaults to 1. Raise it to ride out single-probe
+    # jitter on lossy links.
+    failure_threshold: 2
+    targets:
+      - id: example-health
+        type: https
+        url: https://example.com/health
+        expected_status_min: 200
+        expected_status_max: 399
+        verify_tls: true
+      - id: example-host
+        type: ping
+        host: example.com
+        timeout_ms: 2000

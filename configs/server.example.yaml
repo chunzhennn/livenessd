@@ -1,0 +1,25 @@
+listen_address: 0.0.0.0:50051
+heartbeat_interval_ms: 5000
+heartbeat_timeout_ms: 15000
+allowed_agents:
+  - agent-one
+
+tls:
+  ca_cert: /etc/livenessd/pki/ca.pem
+  certificate: /etc/livenessd/pki/server.pem
+  private_key: /etc/livenessd/pki/server.key
+
+limits:
+  max_groups_per_agent: 1000
+  max_targets_per_group: 10000
+  max_group_concurrency: 256
+
+webhooks:
+  - url: https://hooks.example.com/liveness
+    signing_secret: replace-with-a-random-secret
+    timeout_ms: 5000
+    max_attempts: 5
+    initial_backoff_ms: 500
+    max_backoff_ms: 30000
+    queue_capacity: 10000
+    verify_tls: true

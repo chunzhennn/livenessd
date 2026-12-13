@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package liveness.v1;
+
+enum ProbeType {
+  PROBE_TYPE_UNSPECIFIED = 0;
+  HTTP = 1;
+  HTTPS = 2;
+  PING = 3;
+}
+
+message Target {
+  string id = 1;
+  ProbeType type = 2;
+  string url = 3;
+  string host = 4;
+  uint32 timeout_ms = 5;
+  uint32 expected_status_min = 6;
+  uint32 expected_status_max = 7;
+  bool verify_tls = 8;
+}
+
+message Group {
+  string name = 1;
+  uint32 interval_ms = 2;
+  uint32 concurrency = 3;
+  uint32 timeout_ms = 4;
+  repeated Target targets = 5;
+  // Consecutive probe failures a target needs before it is reported DOWN. Zero
+  // or one means the first failure is enough. Applies to every target of the
+  // group; the group aggregates the debounced target states.
+  uint32 failure_threshold = 6;
+}
+
+message Hello {
+  string agent_id = 1;
+  uint32 protocol_version = 2;
+  string agent_version = 3;
+}
+
+message GroupSnapshot {
+  uint64 revision = 1;
+  repeated Group groups = 2;
+}
+
+message Heartbeat {
+  int64 sent_at_unix_ms = 1;
+}
+
+message ProbeResult {
+  string result_id = 1;
+  string group_name = 2;
+  uint64 group_revision = 3;
+  string target_id = 4;
+  bool up = 5;
+  double duration_ms = 6;
+  string error = 7;
+  int64 observed_at_unix_ms = 8;
+}
+
+message ResultBatch {
+  string session_id = 1;
+  uint64 sequence = 2;
+  repeated ProbeResult results = 3;
+}
+
+message ClientMessage {
+  oneof payload {
+    Hello hello = 1;
+    GroupSnapshot group_snapshot = 2;
+    Heartbeat heartbeat = 3;
+    ResultBatch result_batch = 4;
+  }
+}
+
+message HelloAck {
+  bool accepted = 1;
+  string session_id = 2;
+  uint32 heartbeat_interval_ms = 3;
+  string message = 4;
+}
+
+message GroupAck {
+  string group_name = 1;
+  bool accepted = 2;
+  string error = 3;
+}
+
+message GroupSnapshotAck {
+  uint64 revision = 1;
+  bool accepted = 2;
+  repeated GroupAck groups = 3;
+  // Populated when the whole snapshot is rejected before per-group validation.
+  string error = 4;
+}
+
+message ResultRejection {
+  string result_id = 1;
+  string group_name = 2;
+  string target_id = 3;
+  string error = 4;
+}
+
+message ResultAck {
+  uint64 sequence = 1;
+  uint32 accepted = 2;
+  uint32 rejected = 3;
+  repeated ResultRejection rejections = 4;
+}
+
+message ServerMessage {
+  oneof payload {
+    HelloAck hello_ack = 1;
+    GroupSnapshotAck group_snapshot_ack = 2;
+    ResultAck result_ack = 3;
+    string fatal_error = 4;
+  }
+}
+
+service AgentControl {
+  rpc Connect(stream ClientMessage) returns (stream ServerMessage);
+}

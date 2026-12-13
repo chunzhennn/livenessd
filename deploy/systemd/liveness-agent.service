@@ -1,0 +1,23 @@
+[Unit]
+Description=Liveness HTTP and ICMP probe agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=liveness
+Group=liveness
+ExecStart=/usr/local/bin/liveness-agent --config /etc/livenessd/agent.yaml
+Restart=on-failure
+RestartSec=2s
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/etc/livenessd
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

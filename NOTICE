@@ -1,0 +1,16 @@
+# Third-party notices
+
+livenessd and liveness-agent are licensed under the MIT License; see `LICENSE`.
+This source snapshot does not vendor third-party source code. Dependencies retain
+their own licenses in their upstream distributions.
+
+CMake FetchContent downloads these direct build-time dependencies:
+
+- yaml-cpp 0.8.0 — MIT License
+- nlohmann/json 3.11.3 — MIT License
+- Asio 1.30.2 — Boost Software License 1.0
+- gRPC 1.66.2 — Apache License 2.0
+
+The build also requires system OpenSSL (Apache License 2.0), zlib (zlib License),
+and pthreads. gRPC may fetch transitive dependencies described in its own source
+distribution and license notices.

@@ -1,0 +1,12 @@
+/build/
+/.cache/
+*.log
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.ccache/
+compile_commands.json
+
+# Deployment handoff notes stay local and are never committed.
+/docs/HANDOFF.md
